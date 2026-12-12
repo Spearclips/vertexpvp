@@ -109,13 +109,15 @@ let PLAYERS = [
   {ign:"Oxile_0",skin:"Oxile_0",region:"EU",tiers:{...ALL_HT1}},
   {ign:"itztotallysky",skin:"Straight",region:"EU",tiers:{...ALL_HT1}},
   {ign:"Lavith36",skin:"ManePear",region:"EU",tiers:{...ALL_HT1}},
+  {ign:"DriftVex",skin:"DriftVex",region:"EU",tiers:{...ALL_HT1}},
   {ign:"AgainDraco",skin:"Dol9hin",region:"EU",tiers:{...ALL_HT1}},
   {ign:"Ultrachad3000",skin:"ManePear",region:"EU",tiers:{...ALL_HT1}},
   {ign:"Nevi2312",skin:"Mugm_",region:"EU",tiers:{...ALL_HT1}},
   {ign:"DeathBladeYT",skin:"Swight",region:"EU",tiers:{...ALL_HT1}},
   {ign:"Pater749",skin:"FlameFrags",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"DriftVex",skin:"DriftVex",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"viratchauhan",skin:"Shoebilly_",region:"EU",tiers:{...ALL_HT1}}
+  {ign:"viratchauhan",skin:"Shoebilly_",region:"EU",tiers:{...ALL_HT1}},
+  {ign:"Aloshy2013",skin:"Aloshy2013",region:"EU",tiers:{...ALL_HT1}},
+  {ign:"azanrafiq_0",skin:"qwdqwxx",region:"EU",tiers:{...ALL_HT1}}
 ];
 
 function el(t,c,txt){const n=document.createElement(t);if(c)n.className=c;if(txt!==undefined)n.textContent=txt;return n;}
@@ -131,8 +133,8 @@ function render(){
   const board=document.getElementById("leaderboard");board.replaceChildren();
   if(mode==="OVERALL")list.sort((a,b)=>b.pts-a.pts);
   else list=list.filter(p=>p.tiers&&p.tiers[mode]).sort((a,b)=>TIER_ORDER.indexOf(a.tiers[mode])-TIER_ORDER.indexOf(b.tiers[mode]));
-  if(!list.length){const e=el("div","row","No players found.");e.style.color="var(--m)";board.appendChild(e);updateMyBtn();return;}
-  list.forEach((p,i)=>{
+if(!list.length){const e=el("div","row","No players found.");e.style.color="var(--m)";board.appendChild(e);updateMyBtn();return;}
+list.forEach((p,i)=>{
 const r=i+1,row=el("div","row");row.onclick=()=>openProfile(p.ign);
 const left=el("div","row-left");left.appendChild(el("span","rank "+(r<=3?"r"+r:""),"#"+r));
 const img=el("img","head");img.src=HEAD_API+(p.skin||p.ign)+"/32";left.appendChild(img);
