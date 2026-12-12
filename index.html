@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vertex PvP — Official Ranked Ladders</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --surface: #131823; --surface2: #1a2130; --border: #252f45;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; --diamond: #38bdf8;
+      --gold: #f59e0b; --silver: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; }
+    header { background: #131823; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .nav { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .brand, .actions, .row-left, .stats-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #38bdf8, #3b82f6); display: grid; place-items: center; font-weight: 900; color: #090d16; }
+    .title { font-size: 18px; font-weight: 900; }
+    .ip-chip { background: var(--surface2); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 13px; color: var(--diamond); cursor: pointer; }
+    .ip-chip:hover { border-color: var(--diamond); }
+    .btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-discord { background: #5865F2; border-color: #5865F2; color: #fff; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .filter-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    select, input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    select:focus, input:focus { border-color: var(--accent); }
+    .board { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--surface2); }
+    .rank { font-family: monospace; font-weight: 800; font-size: 15px; min-width: 34px; }
+    .r1 { color: var(--diamond); } .r2 { color: var(--gold); } .r3 { color: var(--silver); }
+    .head { width: 32px; height: 32px; border-radius: 6px; image-rendering: pixelated; }
+    .ign { font-weight: 800; font-size: 15px; }
+    .reg { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(255,255,255,0.06); color: var(--muted); }
+    .reg-AS { color: #34d399; background: rgba(52,211,153,0.12); }
+    .badge-mvp { background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(168,85,247,0.25)); border: 1px solid var(--diamond); color: #7dd3fc; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-gold { background: rgba(245,158,11,0.15); border: 1px solid var(--gold); color: #fbbf24; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-silver { background: rgba(203,213,225,0.15); border: 1px solid var(--silver); color: #e2e8f0; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .you-tag { background: rgba(59,130,246,0.2); color: #93c5fd; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .score { font-family: monospace; font-weight: 800; font-size: 14px; color: var(--muted); }
+    .tier-pill { font-family: monospace; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 7px; background: var(--surface2); border: 1px solid var(--border); }
+    .t1 { color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .t2 { color: #60a5fa; border-color: rgba(59,130,246,0.4); }
+    .t3 { color: #34d399; border-color: rgba(52,211,153,0.4); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(5, 8, 13, 0.85); display: none; place-items: center; z-index: 100; padding: 16px; }
+    .modal-bg.open { display: grid; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 640px; width: 100%; padding: 22px; position: relative; max-height: 90vh; overflow-y: auto; }
+    .close { position: absolute; top: 14px; right: 14px; background: var(--surface2); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+    .p-top { display: flex; gap: 18px; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .skin { width: 80px; height: 140px; object-fit: contain; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 6px; }
+    .stat { background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; margin-top: 10px; }
+    .stat small { display: block; font-size: 11px; color: var(--muted); }
+    .stat strong { font-family: monospace; font-size: 16px; color: var(--diamond); }
+    .kits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 16px; }
+    .kit-box { background: var(--bg); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">V</div>
+      <span class="title">Vertex PvP</span>
+      <button class="ip-chip" id="ipBtn" onclick="copyIp()">vertexpvp.lordcloud-host.in | Copy IP</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="myBtn" onclick="openMyRank()">My Rank</button>
+      <button class="btn" onclick="openTierTest()">/tiertest</button>
+      <a class="btn btn-discord" href="https://discord.gg" target="_blank">Discord</a>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="filters">
+    <div class="filter-group">
+      <label>Region Filter</label>
+      <select id="regionSelect" onchange="render()">
+        <option value="WORLD">World</option>
+        <option value="AS">Asia</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Gamemode</label>
+      <select id="modeSelect" onchange="render()"></select>
+    </div>
+    <div class="filter-group">
+      <label>Search Player</label>
+      <input type="text" id="searchInput" placeholder="Search IGN..." oninput="render()" />
+    </div>
+  </div>
+
+  <div class="board" id="leaderboard"></div>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <button class="close" onclick="document.getElementById('modalBg').classList.remove('open')">X</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  const SERVER_IP = "vertexpvp.lordcloud-host.in";
+  const DISCORD_URL = "https://discord.gg";
+  const HEAD_API = "https://mc-heads.net" + "/avatar/";
+  const BODY_API = "https://mc-heads.net" + "/body/";
+  const POINTS = { HT1: 10, LT1: 9, HT2: 8, LT2: 7, HT3: 6, LT3: 5, HT4: 4, LT4: 3, HT5: 2, LT5: 1 };
+  const TIER_ORDER = ["HT1", "LT1", "HT2", "LT2", "HT3", "LT3", "HT4", "LT4", "HT5", "LT5"];
+
+  const MODES = [
+    { id: "cart", name: "Cart" }, { id: "spearmace", name: "Spear Mace" },
+    { id: "mace", name: "Mace" }, { id: "modernuhc", name: "Modern UHC" },
+    { id: "nethop", name: "Neth OP" }, { id: "diapot", name: "Dia Pot" },
+    { id: "smp", name: "SMP" }, { id: "axe", name: "Axe" },
+    { id: "sword", name: "Sword" }, { id: "vertexsmp", name: "Vertex SMP Kit" },
+    { id: "crystal", name: "Crystal" }, { id: "vanilla", name: "Vanilla" }
+  ];
+
+  let PLAYERS = [
+    { ign: "FlameFrags", region: "NA", tiers: { cart: "HT1", spearmace: "HT1", mace: "HT1", modernuhc: "HT1", nethop: "LT1", diapot: "HT1", smp: "HT1", axe: "HT1", sword: "HT1", vertexsmp: "HT1", crystal: "LT1", vanilla: "HT1" } },
+    { ign: "KyudoAS", region: "AS", tiers: { cart: "LT2", spearmace: "HT1", mace: "HT2", modernuhc: "HT2", nethop: "HT1", diapot: "HT1", smp: "HT2", axe: "LT2", sword: "HT1", vertexsmp: "HT1", crystal: "HT2", vanilla: "LT2" } },
+    { ign: "Wemmbu", region: "NA", tiers: { cart: "LT1", spearmace: "HT1", mace: "HT1", modernuhc: "LT1", nethop: "HT2", diapot: "LT2", smp: "HT1", axe: "LT1", sword: "HT2", vertexsmp: "HT1", crystal: "HT2", vanilla: "LT1" } },
+    { ign: "ManePear", region: "NA", tiers: { cart: "HT2", spearmace: "HT1", mace: "HT1", modernuhc: "HT2", nethop: "HT3", diapot: "LT2", smp: "HT1", axe: "LT2", sword: "HT2", vertexsmp: "LT1", crystal: "LT2", vanilla: "HT2" } },
+    { ign: "RyujiPvP", region: "AS", tiers: { cart: "HT2", spearmace: "HT2", mace: "HT1", modernuhc: "LT2", nethop: "HT2", diapot: "LT2", smp: "HT3", axe: "HT2", sword: "LT1", vertexsmp: "HT2", crystal: "LT2", vanilla: "HT2" } },
+    { ign: "coldified", region: "EU", tiers: { cart: "LT3", spearmace: "LT3", mace: "LT3", modernuhc: "LT1", nethop: "LT1", diapot: "HT1", smp: "LT2", axe: "LT1", sword: "HT1", vertexsmp: "LT2", crystal: "HT1", vanilla: "HT1" } },
+    { ign: "ZoroBlade", region: "AS", tiers: { cart: "LT3", spearmace: "LT2", mace: "LT2", modernuhc: "LT3", nethop: "LT2", diapot: "HT3", smp: "LT3", axe: "HT3", sword: "HT2", vertexsmp: "LT2", crystal: "HT3", vanilla: "LT3" } },
+{ ign: "KuroMC", region: "AS", tiers: { cart: "HT4", spearmace: "LT3", mace: "HT3", modernuhc: "HT4", nethop: "HT3", diapot: "LT3", smp: "LT4", axe: "LT3", sword: "HT3", vertexsmp: "HT3", crystal: "LT4", vanilla: "LT3" } }
+];
+function el(tag, cls, text) {
+const node = document.createElement(tag);
+if (cls) node.className = cls;
+if (text !== undefined) node.textContent = text;
+return node;
+}
+function initDropdown() {
+const sel = document.getElementById("modeSelect");
+sel.appendChild(new Option("Overall (Max 120 pts)", "OVERALL"));
+MODES.forEach(m => sel.appendChild(new Option(m.name, m.id)));
+}
+function calcPoints(p) {
+return Object.values(p.tiers).reduce((sum, t) => sum + (POINTS[t] || 0), 0);
+}
+function tierClass(t) {
+if (!t) return "";
+if (t.endsWith("1")) return "t1";
+if (t.endsWith("2")) return "t2";
+if (t.endsWith("3")) return "t3";
+return "";
+}
+function makeBadge(rank) {
+if (rank === 1) return el("span", "badge-mvp", "Diamond MVP");
+if (rank === 2) return el("span", "badge-gold", "Gold");
+if (rank === 3) return el("span", "badge-silver", "Silver");
+return null;
+}
+function render() {
+const reg = document.getElementById("regionSelect").value;
+const mode = document.getElementById("modeSelect").value;
+const q = document.getElementById("searchInput").value.trim().toLowerCase();
+const myIgn = (localStorage.getItem("vertex_ign") || "").toLowerCase();
+let list = PLAYERS.map(p => ({ ...p, pts: calcPoints(p) }))
+.filter(p => reg === "WORLD" || p.region === reg)
+.filter(p => !q || p.ign.toLowerCase().includes(q));
+const board = document.getElementById("leaderboard");
+board.replaceChildren();
+if (mode === "OVERALL") {
+list.sort((a, b) => b.pts - a.pts);
+} else {
+list = list.filter(p => p.tiers[mode])
+.sort((a, b) => TIER_ORDER.indexOf(a.tiers[mode]) - TIER_ORDER.indexOf(b.tiers[mode]));
+}
+if (!list.length) {
+const empty = el("div", "row", "No players found.");
+empty.style.color = "var(--muted)";
+board.appendChild(empty);
+updateMyBtn();
+return;
+}
+list.forEach((p, idx) => {
+const r = idx + 1;
+const row = el("div", "row");
+row.onclick = () => openProfile(p.ign);
+const left = el("div", "row-left");
+left.appendChild(el("span", "rank " + (r <= 3 ? "r" + r : ""), "#" + r));
+const img = el("img", "head");
+img.src = HEAD_API + p.ign + "/32";
+left.appendChild(img);
+left.appendChild(el("span", "ign", p.ign));
+left.appendChild(el("span", "reg reg-" + p.region, p.region));
+if (mode === "OVERALL") {
+const b = makeBadge(r);
+if (b) left.appendChild(b);
+}
+if (p.ign.toLowerCase() === myIgn) {
+left.appendChild(el("span", "you-tag", "You"));
+}
+row.appendChild(left);
+if (mode === "OVERALL") {
+row.appendChild(el("span", "score", p.pts + "/120"));
+} else {
+const t = p.tiers[mode];
+row.appendChild(el("span", "tier-pill " + tierClass(t), t + " (+" + (POINTS[t] || 0) + " pts)"));
+}
+board.appendChild(row);
+});
+updateMyBtn();
+}
+function openProfile(ign) {
+const all = PLAYERS.map(p => ({ ...p, pts: calcPoints(p) })).sort((a, b) => b.pts - a.pts);
+const idx = all.findIndex(p => p.ign.toLowerCase() === ign.toLowerCase());
+if (idx < 0) return;
+const p = all[idx];
+const worldRank = idx + 1;
+const asiaList = all.filter(x => x.region === "AS");
+const asiaRank = p.region === "AS" ? "#" + (asiaList.findIndex(x => x.ign === p.ign) + 1) : "N/A";
+const body = document.getElementById("modalBody");
+body.replaceChildren();
+const top = el("div", "p-top");
+const skin = el("img", "skin");
+skin.src = BODY_API + p.ign + "/140";
+top.appendChild(skin);
+const info = el("div");
+const nameRow = el("div", "row-left");
+const h2 = el("h2", "", p.ign);
+nameRow.appendChild(h2);
+nameRow.appendChild(el("span", "reg reg-" + p.region, p.region));
+const b = makeBadge(worldRank);
+if (b) nameRow.appendChild(b);
+info.appendChild(nameRow);
+if (worldRank === 1) {
+const perk = el("div", "", "#1 Combined Perk: MVP Tag + Custom Duel Armour Trims");
+perk.style.color = "var(--diamond)";
+perk.style.fontSize = "12px";
+perk.style.marginTop = "6px";
+info.appendChild(perk);
+}
+const stats = el("div", "stats-row");
+[
+["World Rank", "#" + worldRank],
+["Asia Rank", asiaRank],
+["Combined Tier", p.pts + "/120"]
+].forEach(([k, v]) => {
+const box = el("div", "stat");
+box.appendChild(el("small", "", k));
+box.appendChild(el("strong", "", v));
+stats.appendChild(box);
+});
+info.appendChild(stats);
+top.appendChild(info);
+body.appendChild(top);
+const grid = el("div", "kits-grid");
+MODES.forEach(m => {
+const t = p.tiers[m.id] || "Untested";
+const box = el("div", "kit-box");
+const left = el("div");
+const title = el("div", "", m.name);
+title.style.fontWeight = "700";
+title.style.fontSize = "13px";
+const pts = el("div", "", (POINTS[t] || 0) + " pts");
+pts.style.fontSize = "11px";
+pts.style.color = "var(--muted)";
+left.appendChild(title);
+left.appendChild(pts);
+box.appendChild(left);
+box.appendChild(el("span", "tier-pill " + tierClass(t), t));
+grid.appendChild(box);
+});
+body.appendChild(grid);
+const pinBtn = el("button", "btn", "Pin as My Rank");
+pinBtn.style.width = "100%";
+pinBtn.style.marginTop = "16px";
+pinBtn.onclick = () => {
+localStorage.setItem("vertex_ign", p.ign);
+render();
+alert("Pinned " + p.ign + " as your profile!");
+};
+body.appendChild(pinBtn);
+document.getElementById("modalBg").classList.add("open");
+}
+function updateMyBtn() {
+const saved = localStorage.getItem("vertex_ign");
+if (!saved) {
+document.getElementById("myBtn").textContent = "My Rank";
+return;
+}
+const all = PLAYERS.map(p => ({ ...p, pts: calcPoints(p) })).sort((a, b) => b.pts - a.pts);
+const idx = all.findIndex(p => p.ign.toLowerCase() === saved.toLowerCase());
+document.getElementById("myBtn").textContent = idx >= 0 ? "My Rank: " + all[idx].ign + " (#" + (idx + 1) + ")" : saved;
+}
+function openMyRank() {
+const saved = localStorage.getItem("vertex_ign");
+if (saved) return openProfile(saved);
+const name = prompt("Enter your Minecraft IGN:");
+if (!name) return;
+const match = PLAYERS.find(p => p.ign.toLowerCase() === name.trim().toLowerCase());
+if (match) {
+localStorage.setItem("vertex_ign", match.ign);
+render();
+openProfile(match.ign);
+} else {
+alert("Username not on the tierlist yet! Click /tiertest to request a test.");
+}
+}
+function openTierTest() {
+const body = document.getElementById("modalBody");
+body.replaceChildren();
+const h = el("h2", "", "/tiertest");
+h.style.marginBottom = "10px";
+body.appendChild(h);
+const p = el("p", "", "To get on the tierlist, go to the Vertex SMP Discord server, go to the Tiertest ticket channel, and send a request. The person testing you will be with you in less than 10 hours.");
+p.style.color = "var(--muted)";
+p.style.lineHeight = "1.5";
+p.style.marginBottom = "16px";
+body.appendChild(p);
+const link = el("a", "btn btn-discord", "Join Vertex SMP Discord");
+link.href = DISCORD_URL;
+link.target = "_blank";
+body.appendChild(link);
+document.getElementById("modalBg").classList.add("open");
+}
+function copyIp() {
+navigator.clipboard.writeText(SERVER_IP);
+const btn = document.getElementById("ipBtn");
+btn.textContent = "Copied IP!";
+setTimeout(() => btn.textContent = SERVER_IP + " | Copy IP", 1500);
+}
+fetch("./players.json").then(r => r.ok ? r.json() : null).then(d => {
+if (Array.isArray(d) && d.length) {
+PLAYERS = d;
+render();
+}
+}).catch(() => {});
+initDropdown();
+render();
+</script>
+</body>
+</html>
