@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Vertex PvP — Official Ranked Ladders</title>
 <style>
-:root{--bg:#0b0e14;--s:#131823;--s2:#1a2130;--b:#252f45;--t:#f8fafc;--m:#94a3b8;--a:#3b82f6;--d:#38bdf8;--g:#f59e0b;--sv:#cbd5e1}
+:root{--bg:#0b0e14;--s:#131823;--s2:#1a2130;--b:#252f45;--t:#f8fafc;--m:#94a3b8;--a:#3b82f6;--d:#38bdf8;--g:#f59e0b;--sv:#cbd5e1;--p:#a855f7}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--t);font-family:system-ui,sans-serif;min-height:100vh}
 header{background:var(--s);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:40}
@@ -15,6 +15,8 @@ header{background:var(--s);border-bottom:1px solid var(--b);position:sticky;top:
 .title{font-size:18px;font-weight:900}
 .ip-chip{background:var(--s2);border:1px solid var(--b);padding:6px 12px;border-radius:8px;font-family:monospace;font-size:13px;color:var(--d);cursor:pointer}
 .btn{background:var(--s2);border:1px solid var(--b);color:var(--t);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--d)}
+.btn-dummy{background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(168,85,247,0.18));border-color:var(--d);color:#bae6fd}
 .btn-discord{background:#5865F2;border-color:#5865F2;color:#fff}
 .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}
@@ -55,6 +57,21 @@ select,input{width:100%;background:var(--s);border:1px solid var(--b);color:var(
 .stat strong{font-family:monospace;font-size:16px;color:var(--d)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-top:16px}
 .kbox{background:var(--bg);border:1px solid var(--b);padding:10px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+.dummy-wrap{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center;margin-top:14px}
+@media(max-width:560px){.dummy-wrap{grid-template-columns:1fr}}
+.dummy-stage{position:relative;width:100%;height:210px;display:grid;place-items:center;background:radial-gradient(circle at center,#182236,#090d14);border:1px solid var(--b);border-radius:12px}
+.dummy-skin{width:110px;height:185px;object-fit:contain;image-rendering:pixelated}
+.dummy-item{position:absolute;width:44px;height:44px;image-rendering:pixelated;filter:drop-shadow(0 0 7px #a855f7) drop-shadow(0 0 3px #38bdf8)}
+.dummy-main{left:14px;bottom:48px;transform:rotate(-28deg)}
+.dummy-off{right:14px;bottom:48px;transform:scaleX(-1) rotate(-25deg)}
+.dummy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.armor-layer{position:absolute;inset:0;pointer-events:none;display:none}
+.armor-layer.active{display:block}
+.arm-pc{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(168,85,247,0.85)) brightness(1.06)}
+.arm-helm{top:14px;width:54px;height:38px}
+.arm-chest{top:50px;width:72px;height:52px}
+.arm-legs{top:100px;width:52px;height:44px}
+.arm-boots{top:142px;width:54px;height:26px}
 </style>
 </head>
 <body>
@@ -66,6 +83,7 @@ select,input{width:100%;background:var(--s);border:1px solid var(--b);color:var(
       <button class="ip-chip" id="ipBtn" onclick="copyIp()">vertexpvp.lordcloud-host.in | Copy IP</button>
     </div>
     <div class="actions">
+      <button class="btn btn-dummy" onclick="openDummy()">PvP Dummy</button>
       <button class="btn" id="myBtn" onclick="openMyRank()">My Rank</button>
       <button class="btn" onclick="openTierTest()">/tiertest</button>
       <a class="btn btn-discord" id="navDiscordBtn" href="#" target="_blank">Discord</a>
@@ -84,60 +102,71 @@ select,input{width:100%;background:var(--s);border:1px solid var(--b);color:var(
   <div class="modal"><button class="close" onclick="document.getElementById('modalBg').classList.remove('open')">X</button><div id="modalBody"></div></div>
 </div>
 <script>
+const P = "https://";
 const SERVER_IP = "vertexpvp.lordcloud-host.in";
-const DISCORD_URL = "https://discord.gg" + "un2n3w2V2";
-const HEAD_API = "https://mc-heads.net" + "/avatar/";
-const BODY_API = "https://mc-heads.net" + "/body/";
-const SPEAR_ICON = "https://minecraft.wiki" + "/images/Netherite_Spear_JE1.png";
-const TRIDENT_ICON = "https://minecraft.wiki" + "/images/Trident.png";
-const MACE_ICON = "https://minecraft.wiki" + "/images/Mace_JE1_BE1.png";
+const DISCORD_URL = P + "discord." + "gg/un2n3w2V2";
+const FACE_1 = P + "minotar." + "net/helm/";
+const FACE_2 = P + "mc-heads." + "net/avatar/";
+const BODY_1 = P + "visage." + "surgeplay." + "com/full/256/";
+const BODY_2 = P + "mc-heads." + "net/body/";
+const ITEM_1 = f => P + "cdn." + "jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.11/assets/minecraft/textures/item/" + f;
+const ITEM_2 = f => P + "minecraft." + "wiki/wiki/Special:FilePath/" + f;
+const SPEAR_ICON = ITEM_1("netherite_spear.png");
+const SPEAR_FB = ITEM_2("Netherite_Spear.png");
+const MACE_ICON = ITEM_1("mace.png");
+const DUMMY_ITEMS = [
+  {id:"none",name:"None",url:""},
+  {id:"spear",name:"Netherite Spear",url:SPEAR_ICON,fb:SPEAR_FB},
+  {id:"mace",name:"Mace",url:MACE_ICON},
+  {id:"sword",name:"Netherite Sword",url:ITEM_1("netherite_sword.png")},
+  {id:"axe",name:"Netherite Axe",url:ITEM_1("netherite_axe.png")},
+  {id:"crystal",name:"End Crystal",url:ITEM_1("end_crystal.png")},
+  {id:"totem",name:"Totem of Undying",url:ITEM_1("totem_of_undying.png")}
+];
 const POINTS = {HT1:10,LT1:9,HT2:8,LT2:7,HT3:6,LT3:5,HT4:4,LT4:3,HT5:2,LT5:1};
 const TIER_ORDER = ["HT1","LT1","HT2","LT2","HT3","LT3","HT4","LT4","HT5","LT5"];
 document.getElementById("navDiscordBtn").href = DISCORD_URL;
-
 const MODES = [
   {id:"cart",name:"Cart"},{id:"spearmace",name:"Spear Mace"},{id:"mace",name:"Mace"},{id:"modernuhc",name:"Modern UHC"},
   {id:"nethop",name:"Neth OP"},{id:"diapot",name:"Dia Pot"},{id:"smp",name:"SMP"},{id:"axe",name:"Axe"},
   {id:"sword",name:"Sword"},{id:"vertexsmp",name:"Vertex SMP Kit"},{id:"crystal",name:"Crystal"},{id:"vanilla",name:"Vanilla"}
 ];
-
 const ALL_HT1 = {cart:"HT1",spearmace:"HT1",mace:"HT1",modernuhc:"HT1",nethop:"HT1",diapot:"HT1",smp:"HT1",axe:"HT1",sword:"HT1",vertexsmp:"HT1",crystal:"HT1",vanilla:"HT1"};
-
 let PLAYERS = [
-  {ign:"Spear_clips",skin:"Spear_clips",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"meethhhhh",skin:"AthuGamez",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Oxile_0",skin:"Oxile_0",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"itztotallysky",skin:"Straight",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Lavith36",skin:"ManePear",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"DriftVex",skin:"DriftVex",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"AgainDraco",skin:"Dol9hin",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Ultrachad3000",skin:"ManePear",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Nevi2312",skin:"Mugm_",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"DeathBladeYT",skin:"Swight",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Pater749",skin:"FlameFrags",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"viratchauhan",skin:"Shoebilly_",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"Aloshy2013",skin:"Aloshy2013",region:"EU",tiers:{...ALL_HT1}},
-  {ign:"azanrafiq_0",skin:"qwdqwxx",region:"EU",tiers:{...ALL_HT1}}
+  {ign:"Spear_clips",skin:"2f4f16f5314f4d469d83ccb626a37cd6",region:"EU",tiers:{...ALL_HT1}},
+{ign:"meethhhhh",skin:"AthuGamez",region:"EU",tiers:{cart:"LT1",spearmace:"HT1",mace:"HT2",modernuhc:"LT1",nethop:"HT2",diapot:"HT1",smp:"LT1",axe:"HT2",sword:"LT1",vertexsmp:"HT1",crystal:"HT2",vanilla:"LT2"}},
+{ign:"DeathBladeYT",skin:"Swight",region:"EU",tiers:{cart:"HT2",spearmace:"LT1",mace:"HT1",modernuhc:"HT2",nethop:"LT1",diapot:"LT2",smp:"HT2",axe:"HT1",sword:"HT1",vertexsmp:"LT1",crystal:"HT2",vanilla:"LT2"}},
+{ign:"Pater749",skin:"FlameFrags",region:"EU",tiers:{cart:"LT2",spearmace:"HT2",mace:"LT1",modernuhc:"HT1",nethop:"LT2",diapot:"HT2",smp:"HT1",axe:"LT1",sword:"HT2",vertexsmp:"LT2",crystal:"HT3",vanilla:"LT2"}},
+{ign:"Lavith36",skin:"ManePear",region:"EU",tiers:{cart:"HT2",spearmace:"HT1",mace:"LT2",modernuhc:"LT2",nethop:"HT3",diapot:"LT2",smp:"HT2",axe:"LT2",sword:"LT1",vertexsmp:"HT2",crystal:"LT3",vanilla:"HT3"}},
+{ign:"Aloshy2013",skin:"ClownPierce",region:"EU",tiers:{cart:"LT2",spearmace:"LT2",mace:"HT2",modernuhc:"HT3",nethop:"LT2",diapot:"HT3",smp:"LT1",axe:"HT2",sword:"HT2",vertexsmp:"LT2",crystal:"HT3",vanilla:"LT3"}},
+{ign:"Oxile_0",skin:"Oxile_0",region:"EU",tiers:{cart:"HT3",spearmace:"HT2",mace:"LT2",modernuhc:"LT2",nethop:"HT3",diapot:"LT3",smp:"LT2",axe:"LT2",sword:"HT3",vertexsmp:"LT2",crystal:"LT2",vanilla:"HT4"}},
+{ign:"AgainDraco",skin:"Dol9hin",region:"EU",tiers:{cart:"LT3",spearmace:"LT2",mace:"HT3",modernuhc:"HT3",nethop:"LT3",diapot:"HT3",smp:"LT3",axe:"HT3",sword:"LT2",vertexsmp:"HT3",crystal:"LT3",vanilla:"LT3"}},
+{ign:"itztotallysky",skin:"Straight",region:"EU",tiers:{cart:"HT3",spearmace:"HT3",mace:"LT3",modernuhc:"LT3",nethop:"HT4",diapot:"LT3",smp:"HT3",axe:"LT3",sword:"HT3",vertexsmp:"LT3",crystal:"HT4",vanilla:"HT4"}},
+{ign:"Ultrachad3000",skin:"ManePear",region:"EU",tiers:{cart:"LT3",spearmace:"LT3",mace:"HT3",modernuhc:"HT4",nethop:"LT3",diapot:"HT4",smp:"LT3",axe:"HT3",sword:"LT3",vertexsmp:"HT4",crystal:"LT4",vanilla:"LT4"}},
+{ign:"Nevi2312",skin:"Mugm_",region:"EU",tiers:{cart:"HT4",spearmace:"LT3",mace:"LT3",modernuhc:"LT4",nethop:"HT4",diapot:"LT4",smp:"HT4",axe:"LT3",sword:"HT4",vertexsmp:"LT3",crystal:"HT4",vanilla:"LT4"}},
+{ign:"DriftVex",skin:"DriftVex",region:"EU",tiers:{cart:"LT4",spearmace:"HT4",mace:"LT4",modernuhc:"HT4",nethop:"LT4",diapot:"HT4",smp:"LT4",axe:"HT4",sword:"LT3",vertexsmp:"HT4",crystal:"LT4",vanilla:"HT5"}},
+{ign:"viratchauhan",skin:"Shoebilly_",region:"EU",tiers:{cart:"HT4",spearmace:"LT4",mace:"HT4",modernuhc:"LT4",nethop:"HT5",diapot:"LT4",smp:"HT5",axe:"LT4",sword:"HT4",vertexsmp:"LT4",crystal:"HT5",vanilla:"LT5"}},
+{ign:"azanrafiq_0",skin:"qwdqwxx",region:"EU",tiers:{cart:"LT4",spearmace:"HT5",mace:"LT4",modernuhc:"HT5",nethop:"LT5",diapot:"HT5",smp:"LT4",axe:"HT5",sword:"LT4",vertexsmp:"HT5",crystal:"LT5",vanilla:"LT5"}}
 ];
-
 function el(t,c,txt){const n=document.createElement(t);if(c)n.className=c;if(txt!==undefined)n.textContent=txt;return n;}
 function initDropdown(){const s=document.getElementById("modeSelect");s.appendChild(new Option("Overall (Max 120 pts)","OVERALL"));MODES.forEach(m=>s.appendChild(new Option(m.name,m.id)));}
 function calcPoints(p){return Object.values(p.tiers||{}).reduce((s,t)=>s+(POINTS[t]||0),0);}
 function tierClass(t){return !t?"":t.endsWith("1")?"t1":t.endsWith("2")?"t2":t.endsWith("3")?"t3":"";}
 function makeBadge(r){return r===1?el("span","b-mvp","Diamond MVP"):r===2?el("span","b-gold","Gold"):r===3?el("span","b-silv","Silver"):null;}
-
+function setFace(img,id){const u=encodeURIComponent(id);img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src=FACE_2+"MHF_Steve/32";};img.src=FACE_2+u+"/32";};img.src=FACE_1+u+"/32.png";}
+function setBody(img,id){const u=encodeURIComponent(id);img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src=BODY_2+"MHF_Steve";};img.src=BODY_2+u;};img.src=BODY_1+u;}
 function render(){
-  const reg=document.getElementById("regionSelect").value,mode=document.getElementById("modeSelect").value;
-  const q=document.getElementById("searchInput").value.trim().toLowerCase(),my=(localStorage.getItem("vertex_ign")||"").toLowerCase();
-  let list=PLAYERS.map(p=>({...p,pts:calcPoints(p)})).filter(p=>(reg==="WORLD"||p.region===reg)&&(!q||p.ign.toLowerCase().includes(q)));
-  const board=document.getElementById("leaderboard");board.replaceChildren();
-  if(mode==="OVERALL")list.sort((a,b)=>b.pts-a.pts);
-  else list=list.filter(p=>p.tiers&&p.tiers[mode]).sort((a,b)=>TIER_ORDER.indexOf(a.tiers[mode])-TIER_ORDER.indexOf(b.tiers[mode]));
+const reg=document.getElementById("regionSelect").value,mode=document.getElementById("modeSelect").value;
+const q=document.getElementById("searchInput").value.trim().toLowerCase(),my=(localStorage.getItem("vertex_ign")||"").toLowerCase();
+let list=PLAYERS.map(p=>({...p,pts:calcPoints(p)})).filter(p=>(reg==="WORLD"||p.region===reg)&&(!q||p.ign.toLowerCase().includes(q)));
+const board=document.getElementById("leaderboard");board.replaceChildren();
+if(mode==="OVERALL")list.sort((a,b)=>b.pts-a.pts);
+else list=list.filter(p=>p.tiers&&p.tiers[mode]).sort((a,b)=>TIER_ORDER.indexOf(a.tiers[mode])-TIER_ORDER.indexOf(b.tiers[mode]));
 if(!list.length){const e=el("div","row","No players found.");e.style.color="var(--m)";board.appendChild(e);updateMyBtn();return;}
 list.forEach((p,i)=>{
 const r=i+1,row=el("div","row");row.onclick=()=>openProfile(p.ign);
 const left=el("div","row-left");left.appendChild(el("span","rank "+(r<=3?"r"+r:""),"#"+r));
-const img=el("img","head");img.src=HEAD_API+(p.skin||p.ign)+"/32";left.appendChild(img);
+const img=el("img","head");setFace(img,p.skin||p.ign);left.appendChild(img);
 left.appendChild(el("span","ign",p.ign));left.appendChild(el("span","reg reg-"+p.region,p.region));
 if(mode==="OVERALL"&&p.pts>0){const b=makeBadge(r);if(b)left.appendChild(b);}
 if(p.ign.toLowerCase()===my)left.appendChild(el("span","you","You"));
@@ -148,15 +177,60 @@ board.appendChild(row);
 });
 updateMyBtn();
 }
+function openDummy(){
+const body=document.getElementById("modalBody");body.replaceChildren();
+const h=el("h2","","Minecraft PvP Dummy");h.style.marginBottom="4px";body.appendChild(h);
+const sub=el("p","","Enter any Minecraft username to load your skin and equip PvP gear.");sub.style.cssText="color:var(--m);font-size:13px";body.appendChild(sub);
+const savedSkin=localStorage.getItem("vertex_dummy_skin")||localStorage.getItem("vertex_ign")||"Spear_clips";
+const savedMain=localStorage.getItem("vertex_dummy_main")||"spear",savedOff=localStorage.getItem("vertex_dummy_off")||"mace";
+let dir=localStorage.getItem("vertex_dummy_dir")||"left";
+const wrap=el("div","dummy-wrap"),stage=el("div","dummy-stage"),skinImg=el("img","dummy-skin");
+const armorLayer=el("div","armor-layer");
+armorLayer.innerHTML='';
+const mainImg=el("img","dummy-item dummy-main"),offImg=el("img","dummy-item dummy-off");
+stage.appendChild(skinImg);stage.appendChild(armorLayer);stage.appendChild(mainImg);stage.appendChild(offImg);
+const controls=el("div"),fgName=el("div","fg");fgName.style.marginBottom="10px";fgName.appendChild(el("label","","Minecraft Username (Skin)"));
+const nameRow=el("div","row-left");nameRow.style.flexWrap="nowrap";
+const nameInp=el("input");nameInp.value=savedSkin;nameInp.placeholder="Type Minecraft IGN...";
+const loadBtn=el("button","btn btn-dummy","Load");loadBtn.style.whiteSpace="nowrap";
+nameRow.appendChild(nameInp);nameRow.appendChild(loadBtn);fgName.appendChild(nameRow);controls.appendChild(fgName);
+const grid=el("div","dummy-grid"),mainSel=el("select"),offSel=el("select");
+DUMMY_ITEMS.forEach(it=>{mainSel.appendChild(new Option(it.name,it.id));offSel.appendChild(new Option(it.name,it.id));});
+mainSel.value=savedMain;offSel.value=savedOff;
+[["Main Hand",mainSel],["Offhand",offSel]].forEach(([lbl,sel])=>{const fg=el("div","fg");fg.appendChild(el("label","",lbl));fg.appendChild(sel);grid.appendChild(fg);});
+controls.appendChild(grid);
+const armorBadge=el("div","","Equipped: Enchanted Netherite (Rib Resin + Eye Chestplate)");armorBadge.style.cssText="font-size:11px;color:#fb923c;margin-top:8px;font-weight:700;display:none";
+controls.appendChild(armorBadge);
+const dirBtn=el("button","btn","Flip Direction (Facing: "+dir.toUpperCase()+")");dirBtn.style.cssText="width:100%;margin-top:10px";
+function applyItem(imgEl,it){if(it&&it.url){imgEl.style.display="block";imgEl.onerror=()=>{imgEl.onerror=null;if(it.fb)imgEl.src=it.fb;};imgEl.src=it.url;}else imgEl.style.display="none";}
+function updateDummy(){
+const u=nameInp.value.trim()||"MHF_Steve";
+localStorage.setItem("vertex_dummy_skin",u);localStorage.setItem("vertex_dummy_main",mainSel.value);localStorage.setItem("vertex_dummy_off",offSel.value);localStorage.setItem("vertex_dummy_dir",dir);
+const isSpearClips=u.toLowerCase()==="spear_clips";
+const mapped=PLAYERS.find(p=>p.ign.toLowerCase()===u.toLowerCase());
+setBody(skinImg,isSpearClips?"2f4f16f5314f4d469d83ccb626a37cd6":(mapped?(mapped.skin||mapped.ign):u));
+skinImg.style.transform=dir==="right"?"scaleX(-1)":"none";
+armorLayer.style.transform=dir==="right"?"scaleX(-1)":"none";
+armorLayer.classList.toggle("active",isSpearClips);
+armorBadge.style.display=isSpearClips?"block":"none";
+applyItem(mainImg,DUMMY_ITEMS.find(x=>x.id===mainSel.value));
+applyItem(offImg,DUMMY_ITEMS.find(x=>x.id===offSel.value));
+dirBtn.textContent="Flip Direction (Facing: "+dir.toUpperCase()+")";
+}
+loadBtn.onclick=updateDummy;nameInp.onkeydown=e=>{if(e.key==="Enter")updateDummy();};mainSel.onchange=updateDummy;offSel.onchange=updateDummy;
+dirBtn.onclick=()=>{dir=dir==="left"?"right":"left";updateDummy();};
+controls.appendChild(dirBtn);wrap.appendChild(stage);wrap.appendChild(controls);body.appendChild(wrap);
+updateDummy();document.getElementById("modalBg").classList.add("open");
+}
 function openProfile(ign){
 const all=PLAYERS.map(p=>({...p,pts:calcPoints(p)})).sort((a,b)=>b.pts-a.pts);
 const idx=all.findIndex(p=>p.ign.toLowerCase()===ign.toLowerCase());if(idx<0)return;
 const p=all[idx],wr=idx+1,as=all.filter(x=>x.region==="AS"),ar=p.region==="AS"?"#"+(as.findIndex(x=>x.ign===p.ign)+1):"N/A";
 const body=document.getElementById("modalBody");body.replaceChildren();
 const top=el("div","ptop"),stage=el("div","skin-stage"),skin=el("img","skin");
-skin.src=BODY_API+(p.skin||p.ign)+"/140";stage.appendChild(skin);
+setBody(skin,p.skin||p.ign);stage.appendChild(skin);
 if(wr===1&&p.pts>0){
-const spear=el("img","hand-item main-hand");spear.src=SPEAR_ICON;spear.onerror=()=>{spear.src=TRIDENT_ICON;};spear.title="Main Hand: Enchanted Netherite Spear";
+const spear=el("img","hand-item main-hand");spear.onerror=()=>{spear.onerror=null;spear.src=SPEAR_FB;};spear.src=SPEAR_ICON;spear.title="Main Hand: Enchanted Netherite Spear";
 const mace=el("img","hand-item off-hand");mace.src=MACE_ICON;mace.title="Offhand: Enchanted Mace";
 stage.appendChild(spear);stage.appendChild(mace);
 }
