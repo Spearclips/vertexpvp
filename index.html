@@ -67,11 +67,12 @@ select,input{width:100%;background:var(--s);border:1px solid var(--b);color:var(
 .dummy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .armor-layer{position:absolute;inset:0;pointer-events:none;display:none}
 .armor-layer.active{display:block}
-.arm-pc{position:absolute;left:50%;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 0 6px rgba(168,85,247,0.85)) brightness(1.06)}
-.arm-helm{top:14px;width:54px;height:38px}
-.arm-chest{top:50px;width:72px;height:52px}
-.arm-legs{top:100px;width:52px;height:44px}
-.arm-boots{top:142px;width:54px;height:26px}
+.arm-box{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#332c36,#1d1920);border:2px solid #141117;box-shadow:0 0 8px rgba(168,85,247,0.85),inset 0 0 6px rgba(192,132,252,0.5)}
+.arm-helm{top:15px;width:48px;height:28px;border-radius:4px 4px 0 0;border-top:4px solid #fc7812;border-bottom:3px dashed #fc7812}
+.arm-chest{top:49px;width:54px;height:52px;border-radius:4px;border-left:4px dashed #34d399;border-right:4px dashed #34d399}
+.arm-chest::after{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:18px;height:16px;background:#065f46;border:2px solid #34d399;box-shadow:inset 0 0 0 3px #a7f3d0}
+.arm-legs{top:102px;width:48px;height:42px;border-top:4px solid #fc7812;border-left:3px dashed #fc7812;border-right:3px dashed #fc7812}
+.arm-boots{top:145px;width:50px;height:24px;border-top:3px solid #fc7812;border-bottom:4px solid #fc7812}
 </style>
 </head>
 <body>
@@ -128,15 +129,15 @@ const TIER_ORDER = ["HT1","LT1","HT2","LT2","HT3","LT3","HT4","LT4","HT5","LT5"]
 document.getElementById("navDiscordBtn").href = DISCORD_URL;
 const MODES = [
   {id:"cart",name:"Cart"},{id:"spearmace",name:"Spear Mace"},{id:"mace",name:"Mace"},{id:"modernuhc",name:"Modern UHC"},
-  {id:"nethop",name:"Neth OP"},{id:"diapot",name:"Dia Pot"},{id:"smp",name:"SMP"},{id:"axe",name:"Axe"},
-  {id:"sword",name:"Sword"},{id:"vertexsmp",name:"Vertex SMP Kit"},{id:"crystal",name:"Crystal"},{id:"vanilla",name:"Vanilla"}
+{id:"nethop",name:"Neth OP"},{id:"diapot",name:"Dia Pot"},{id:"smp",name:"SMP"},{id:"axe",name:"Axe"},
+{id:"sword",name:"Sword"},{id:"vertexsmp",name:"Vertex SMP Kit"},{id:"crystal",name:"Crystal"},{id:"vanilla",name:"Vanilla"}
 ];
 const ALL_HT1 = {cart:"HT1",spearmace:"HT1",mace:"HT1",modernuhc:"HT1",nethop:"HT1",diapot:"HT1",smp:"HT1",axe:"HT1",sword:"HT1",vertexsmp:"HT1",crystal:"HT1",vanilla:"HT1"};
 let PLAYERS = [
-  {ign:"Spear_clips",skin:"2f4f16f5314f4d469d83ccb626a37cd6",region:"EU",tiers:{...ALL_HT1}},
+{ign:"Spear_clips",skin:"2f4f16f5314f4d469d83ccb626a37cd6",region:"EU",tiers:{...ALL_HT1}},
 {ign:"meethhhhh",skin:"AthuGamez",region:"EU",tiers:{cart:"LT1",spearmace:"HT1",mace:"HT2",modernuhc:"LT1",nethop:"HT2",diapot:"HT1",smp:"LT1",axe:"HT2",sword:"LT1",vertexsmp:"HT1",crystal:"HT2",vanilla:"LT2"}},
 {ign:"DeathBladeYT",skin:"Swight",region:"EU",tiers:{cart:"HT2",spearmace:"LT1",mace:"HT1",modernuhc:"HT2",nethop:"LT1",diapot:"LT2",smp:"HT2",axe:"HT1",sword:"HT1",vertexsmp:"LT1",crystal:"HT2",vanilla:"LT2"}},
-{ign:"Pater749",skin:"FlameFrags",region:"EU",tiers:{cart:"LT2",spearmace:"HT2",mace:"LT1",modernuhc:"HT1",nethop:"LT2",diapot:"HT2",smp:"HT1",axe:"LT1",sword:"HT2",vertexsmp:"LT2",crystal:"HT3",vanilla:"LT2"}},
+{ign:"Pater749",skin:"Flowtives",region:"EU",tiers:{cart:"LT2",spearmace:"HT2",mace:"LT1",modernuhc:"HT1",nethop:"LT2",diapot:"HT2",smp:"HT1",axe:"LT1",sword:"HT2",vertexsmp:"LT2",crystal:"HT3",vanilla:"LT2"}},
 {ign:"Lavith36",skin:"ManePear",region:"EU",tiers:{cart:"HT2",spearmace:"HT1",mace:"LT2",modernuhc:"LT2",nethop:"HT3",diapot:"LT2",smp:"HT2",axe:"LT2",sword:"LT1",vertexsmp:"HT2",crystal:"LT3",vanilla:"HT3"}},
 {ign:"Aloshy2013",skin:"ClownPierce",region:"EU",tiers:{cart:"LT2",spearmace:"LT2",mace:"HT2",modernuhc:"HT3",nethop:"LT2",diapot:"HT3",smp:"LT1",axe:"HT2",sword:"HT2",vertexsmp:"LT2",crystal:"HT3",vanilla:"LT3"}},
 {ign:"Oxile_0",skin:"Oxile_0",region:"EU",tiers:{cart:"HT3",spearmace:"HT2",mace:"LT2",modernuhc:"LT2",nethop:"HT3",diapot:"LT3",smp:"LT2",axe:"LT2",sword:"HT3",vertexsmp:"LT2",crystal:"LT2",vanilla:"HT4"}},
@@ -186,7 +187,7 @@ const savedMain=localStorage.getItem("vertex_dummy_main")||"spear",savedOff=loca
 let dir=localStorage.getItem("vertex_dummy_dir")||"left";
 const wrap=el("div","dummy-wrap"),stage=el("div","dummy-stage"),skinImg=el("img","dummy-skin");
 const armorLayer=el("div","armor-layer");
-armorLayer.innerHTML='';
+["arm-helm","arm-chest","arm-legs","arm-boots"].forEach(cls=>armorLayer.appendChild(el("div","arm-box "+cls)));
 const mainImg=el("img","dummy-item dummy-main"),offImg=el("img","dummy-item dummy-off");
 stage.appendChild(skinImg);stage.appendChild(armorLayer);stage.appendChild(mainImg);stage.appendChild(offImg);
 const controls=el("div"),fgName=el("div","fg");fgName.style.marginBottom="10px";fgName.appendChild(el("label","","Minecraft Username (Skin)"));
@@ -199,7 +200,7 @@ DUMMY_ITEMS.forEach(it=>{mainSel.appendChild(new Option(it.name,it.id));offSel.a
 mainSel.value=savedMain;offSel.value=savedOff;
 [["Main Hand",mainSel],["Offhand",offSel]].forEach(([lbl,sel])=>{const fg=el("div","fg");fg.appendChild(el("label","",lbl));fg.appendChild(sel);grid.appendChild(fg);});
 controls.appendChild(grid);
-const armorBadge=el("div","","Equipped: Enchanted Netherite (Rib Resin + Eye Chestplate)");armorBadge.style.cssText="font-size:11px;color:#fb923c;margin-top:8px;font-weight:700;display:none";
+const armorBadge=el("div","","Equipped: Enchanted Netherite (Resin Rib + Eye Chestplate)");armorBadge.style.cssText="font-size:11px;color:#fb923c;margin-top:8px;font-weight:700;display:none";
 controls.appendChild(armorBadge);
 const dirBtn=el("button","btn","Flip Direction (Facing: "+dir.toUpperCase()+")");dirBtn.style.cssText="width:100%;margin-top:10px";
 function applyItem(imgEl,it){if(it&&it.url){imgEl.style.display="block";imgEl.onerror=()=>{imgEl.onerror=null;if(it.fb)imgEl.src=it.fb;};imgEl.src=it.url;}else imgEl.style.display="none";}
